@@ -194,6 +194,10 @@ function createPartnerHandler(env: WorkerEnv) {
   );
 }
 
+// Meta Muse proves we own mcp.visamundi.io by reading this public file.
+const MUSE_CHALLENGE =
+  "4d87e62985dc7a93bb4c19eed24d538b5f7bd4aa90fa62d2ce29c965789e2653";
+
 export function createWorkerHandler() {
   return {
     async fetch(
@@ -202,6 +206,12 @@ export function createWorkerHandler() {
       ctx: WorkerExecutionContext
     ): Promise<Response> {
       const { pathname } = new URL(request.url);
+
+      if (pathname === `/.well-known/muse-challenge/${MUSE_CHALLENGE}`) {
+        return new Response(`muse-challenge=${MUSE_CHALLENGE}`, {
+          headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+      }
 
       if (pathname === "/") {
         const circuitBreakerResponse = getPublicCircuitBreakerResponse();

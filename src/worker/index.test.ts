@@ -285,3 +285,19 @@ describe("Cloudflare worker routing", () => {
     expect(body.result.content[0].text).toContain("Daily limit reached");
   });
 });
+
+describe("Muse domain verification", () => {
+  const token = "4d87e62985dc7a93bb4c19eed24d538b5f7bd4aa90fa62d2ce29c965789e2653";
+
+  it("serves the challenge file as plain text", async () => {
+    const response = await createWorkerHandler().fetch(
+      new Request(`https://mcp.visamundi.io/.well-known/muse-challenge/${token}`),
+      {} as never,
+      {} as never
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/plain");
+    expect(await response.text()).toBe(`muse-challenge=${token}`);
+  });
+});
